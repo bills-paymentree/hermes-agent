@@ -285,6 +285,33 @@ export function useMicRecorder(copy: MicRecorderErrorCopy): {
 
   useEffect(() => () => cleanup(), [])
 
+  // Device-level watchdog: a track that ends under the recorder (device pulled,
+  // exclusive owner reclaimed it) does not always deliver onstop, which would
+  // strand the recording flag and the green button lit forever. Poll the live
+  // stream once a second while recording and tear the recorder down when every
+  // audio track is gone.
+  useEffect(() => {
+    if (!recording) {
+      return
+    }
+
+    const id = window.setInterval(() => {
+      const stream = streamRef.current
+
+      if (!stream) {
+        return
+      }
+
+      const tracks = stream.getAudioTracks()
+
+      if (tracks.length === 0 || tracks.every(track => track.readyState === 'ended')) {
+        cleanup()
+      }
+    }, 1000)
+
+    return () => window.clearInterval(id)
+  }, [recording])
+
   /** Speech/silence tracking for one take's level frames. `isLive` fences a
    *  replaced meter; `meterStartedAt` anchors the idle (no speech) timer. */
   const levelHandler =

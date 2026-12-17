@@ -87,6 +87,30 @@ export function useVoiceRecorder({
     deadlineRef.current = null
   }
 
+  const handleRef = useRef(handle)
+  handleRef.current = handle
+
+  // Reconcile the status copy against the capture itself: a status claiming
+  // 'recording' may never outlive its take. Two stuck shapes share this guard:
+  // the capture ended (recording false) under a take whose release path was
+  // skipped, and the take vanished (dictationRef null) while the recorder still
+  // runs — the second is the green-button-stuck / send-swallowed report: stop()
+  // early-returns on a null dictation, so nothing would ever close the mic.
+  useEffect(() => {
+    if (voiceStatus !== 'recording') {
+      return
+    }
+
+    if (!recording || !hasDictation()) {
+      clearTimers()
+      if (!hasDictation() && recording) {
+        handleRef.current.cancel()
+      }
+
+      setVoiceStatus('idle')
+    }
+  }, [voiceStatus, recording, hasDictation, clearTimers])
+
   // One 250 ms tick drives the elapsed readout and the cap. Comparing a
   // deadline on the tick has no setTimeout ceiling (2^31 ms), so a cap of
   // days stays that long, and the monotonic clock ignores wall-clock jumps.
@@ -196,9 +220,12 @@ export function useVoiceRecorder({
         notifyError(error, voiceCopy.transcriptionFailed)
       }
     } finally {
+      // The take has settled, so the UI must show idle even when this take
+      // was superseded mid-flight (dictationRef replaced or nulled). Gating
+      // the status reset on ref identity is what strands the green button.
+      setVoiceStatus('idle')
       if (live()) {
         finish(dictation)
-        setVoiceStatus('idle')
         focusInput()
       }
     }

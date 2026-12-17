@@ -544,3 +544,32 @@ describe('a capture the OS ends under a take', () => {
     mic.release()
   })
 })
+
+describe('device-level watchdog', () => {
+  it('tears the recorder down when every audio track ends without delivering onstop', async () => {
+    vi.useFakeTimers()
+
+    const track = Object.assign(new EventTarget(), {
+      readyState: 'live' as MediaStreamTrackState,
+      stop: vi.fn()
+    })
+    const stream = { getAudioTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream
+    vi.mocked(navigator.mediaDevices.getUserMedia).mockResolvedValueOnce(stream)
+    const { result } = renderHook(() => useMicRecorder(copy))
+
+    await act(async () => {
+      await result.current.handle.start()
+    })
+    expect(result.current.recording).toBe(true)
+
+    // The OS ends the track (device pulled, exclusive owner reclaimed it) but no
+    // recorder callback ever arrives: the status must not strand the flag lit.
+    track.readyState = 'ended'
+    act(() => {
+      vi.advanceTimersByTime(1_000)
+    })
+    await act(async () => undefined)
+
+    expect(result.current.recording).toBe(false)
+  })
+})
