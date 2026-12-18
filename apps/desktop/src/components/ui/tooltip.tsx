@@ -1,5 +1,6 @@
 import './tooltip.css'
 
+import { useStore } from '@nanostores/react'
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
 import * as React from 'react'
 
@@ -8,6 +9,7 @@ import { useI18n } from '@/i18n'
 import { type InputModality, lastInputModality } from '@/lib/input-modality'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { cn } from '@/lib/utils'
+import { $tipsEnabled } from '@/store/tips'
 
 import { TOOLTIP_PLACEMENTS, type TooltipPlacement } from './tooltip-placement'
 
@@ -308,8 +310,12 @@ function Tip({
   // one there. Inside the app this is always false, so the common path is a
   // bare Tooltip and the ~107 providers collapse to one.
   const provided = React.useContext(HasTooltipProvider)
+  // The one switch for hint-like overlays: "Tips & guided tours" off means
+  // hover label bubbles never open either (Bill, 2026-12-17: the pointer-hover
+  // pop-up is the same noise class as a rotating tip).
+  const tipsEnabled = useStore($tipsEnabled)
 
-  if (!label) {
+  if (!label || !tipsEnabled) {
     return <>{children}</>
   }
 
@@ -392,6 +398,7 @@ function OverflowTip({
   ...props
 }: TipProps) {
   const provided = React.useContext(HasTooltipProvider)
+  const tipsEnabled = useStore($tipsEnabled)
   const [open, setOpen] = React.useState(false)
   const timer = React.useRef<number | undefined>(undefined)
   const triggerRef = React.useRef<HTMLButtonElement | null>(null)
@@ -476,7 +483,7 @@ function OverflowTip({
     }
   }, [open, close])
 
-  if (!label) {
+  if (!label || !tipsEnabled) {
     return <>{children}</>
   }
 

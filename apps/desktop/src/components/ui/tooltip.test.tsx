@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { suppressNonKeyboardFocusOpen } from './tooltip'
+import { $tipsEnabled } from '@/store/tips'
+
+import { OverflowTip, suppressNonKeyboardFocusOpen, Tip } from './tooltip'
 
 // Radix opens tooltips on ANY trigger focus; menus/dialogs restore focus to
 // their trigger on close, which left tips stuck open after a mouse pick (e.g.
@@ -70,5 +73,49 @@ describe('suppressNonKeyboardFocusOpen', () => {
     suppressNonKeyboardFocusOpen(pointer.event, 'pointer')
 
     expect(pointer.preventDefault).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the tips switch also gates hover label bubbles', () => {
+  // Bill, 2026-12-17: the pointer-hover pop-up is the same noise class as a
+  // rotating tip, so "Tips & guided tours" off must silence both. The default
+  // stays on: nothing changes for anyone who never touches the switch.
+  afterEach(() => {
+    cleanup()
+    $tipsEnabled.set(true)
+  })
+
+  it('opens hover label bubbles by default', () => {
+    const { container } = render(
+      <Tip label="Send">
+        <button>go</button>
+      </Tip>
+    )
+
+    expect(container.querySelector('[data-slot="tooltip-trigger"]')).not.toBeNull()
+  })
+
+  it('renders the child untouched when tips are off', () => {
+    $tipsEnabled.set(false)
+    const { container, getByText } = render(
+      <Tip label="Send">
+        <button>go</button>
+      </Tip>
+    )
+
+    expect(getByText('go')).toBeTruthy()
+    expect(container.querySelector('[data-slot="tooltip-trigger"]')).toBeNull()
+  })
+
+  it('renders an overflow tip child untouched when tips are off', () => {
+    $tipsEnabled.set(false)
+    const { container, getByText } = render(
+      <OverflowTip label="A long row title">
+        <button>A long row title</button>
+      </OverflowTip>
+    )
+
+    expect(getByText('A long row title')).toBeTruthy()
+    expect(container.querySelector('[data-slot="tooltip-trigger"]')).toBeNull()
   })
 })
