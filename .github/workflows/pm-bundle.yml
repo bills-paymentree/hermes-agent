@@ -66,13 +66,13 @@ jobs:
       matrix:
         target:
           - label: linux-x64
-            runner: blacksmith-8vcpu-ubuntu-2404
+            runner: ubuntu-latest
           - label: linux-arm64
-            runner: blacksmith-8vcpu-ubuntu-2404-arm
+            runner: ubuntu-latest-arm
           - label: darwin-arm64
-            runner: blacksmith-12vcpu-macos-15
+            runner: macos-latest
           - label: win32-x64
-            runner: blacksmith-8vcpu-windows-2025
+            runner: windows-latest
           - label: win32-arm64
             # 8 cores: the native dependency build is not core-bound. "Prepare native
             # payload dependencies" took 980 s warm / 1235 s cold on 8 cores, 904 / 1085 s

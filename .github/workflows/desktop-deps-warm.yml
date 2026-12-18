@@ -55,7 +55,7 @@ jobs:
           # The runner labels must match the consumers': the restore key carries
           # the runner image identity.
           - producer: desktop
-            runner: windows-latest-32-arm-core
+            runner: windows-latest
           - producer: payload-test
             runner: windows-latest-8-core-arm
     env:
