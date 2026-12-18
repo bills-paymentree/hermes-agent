@@ -57,7 +57,7 @@ jobs:
           - producer: desktop
             runner: windows-latest
           - producer: payload-test
-            runner: windows-latest-8-core-arm
+            runner: windows-11-arm
     env:
       HERMES_DESKTOP_VARIANT: bundled
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder

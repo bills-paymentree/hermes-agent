@@ -321,7 +321,7 @@ jobs:
       matrix:
         target:
           - label: linux-arm64
-            runner: ubuntu-latest-arm
+            runner: ubuntu-24.04-arm
             image: ubuntu:24.04
             python: python3.12
             alsa: libasound2t64
