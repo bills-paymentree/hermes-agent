@@ -38,6 +38,11 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+# Fork-local channel authority: this fork publishes to its own GitHub Releases,
+# so protected-channel reads must never resolve against the upstream R2 head.
+env:
+  CLOUDFLARE_R2_PUBLIC_URL: https://raw.githubusercontent.com/bills-paymentree/hermes-agent/hermes-fork-channel-404
+
 jobs:
   tag:
     name: Tag, draft, and start the canary build
