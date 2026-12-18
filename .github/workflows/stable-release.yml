@@ -230,13 +230,19 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      # Forks and repos whose release-signing environment is not provisioned yet
+      # must skip the archive, not turn main red (mirrors archive-inputs.yml).
       - name: Verify and archive every pinned input
+        if: env.CLOUDFLARE_R2_ACCOUNT_ID != ''
         env:
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
         run: python3 -m scripts.ci.archive_inputs
+      - name: Report the unprovisioned archive
+        if: env.CLOUDFLARE_R2_ACCOUNT_ID == ''
+        run: echo "::notice::CLOUDFLARE_R2_* secrets are not configured; pinned inputs were not archived."
 
   candidates-darwin-arm64:
     name: Build signed release candidates (darwin-arm64)
