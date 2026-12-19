@@ -60,7 +60,7 @@ permissions:
 # A commit build publishes only to its own claim archive and never writes a shared cache (it reads
 # them), so each runs on its own (its claim tag is the group).
 concurrency:
-  group: ${{ startsWith(inputs.tag, 'canary.') && 'canary-release-pipeline' || startsWith(inputs.tag, 'commit.') && inputs.tag || 'stable-release' }}
+  group: ${{ startsWith(inputs.tag, 'canary.') && 'canary-release-pipeline-v2' || startsWith(inputs.tag, 'commit.') && inputs.tag || 'stable-release' }}
   cancel-in-progress: false
 
 jobs:

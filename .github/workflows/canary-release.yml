@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     # Neither a nightly nor a catch-up should redispatch the other's in-flight claim.
     concurrency:
-      group: canary-release-pipeline
+      group: canary-release-pipeline-v2
       queue: max
     # A dispatch from a feature branch would tag unmerged code as the canary.
     if: github.ref_name == github.event.repository.default_branch
